@@ -1,0 +1,13 @@
+{
+  "domain": "dynamic_weather",
+  "name": "Dynamic Weather",
+  "codeowners": ["@mathias-jakobsen"],
+  "config_flow": true,
+  "documentation": "https://github.com/mathias-jakobsen/mj-ha-dynamic-weather",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/mathias-jakobsen/mj-ha-dynamic-weather/issues",
+  "quality_scale": "platinum",
+  "requirements": [],
+  "version": "1.2.0"
+}

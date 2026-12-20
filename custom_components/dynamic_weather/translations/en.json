@@ -1,0 +1,141 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add weather location",
+        "description": "Choose whether to follow a person or device tracker dynamically, or monitor a fixed location.",
+        "data": {
+          "mode": "Location mode"
+        }
+      },
+      "dynamic": {
+        "title": "Dynamic location weather",
+        "description": "Weather and Danish MeteoAlarm warnings will follow the selected person or device tracker.",
+        "data": {
+          "tracked_entity": "Person or device tracker",
+          "name": "Display name (optional)",
+          "distance_threshold_km": "Minimum movement before weather refresh",
+          "update_interval_minutes": "Weather update interval",
+          "warning_language": "Warning text language"
+        },
+        "data_description": {
+          "name": "Leave blank to use the friendly name of the tracked entity.",
+          "distance_threshold_km": "Weather forecasts refresh automatically when the entity moves farther than this distance.",
+          "warning_language": "Automatic uses your Home Assistant system language (Danish or English)."
+        }
+      },
+      "static": {
+        "title": "Static location weather",
+        "description": "Choose an existing zone or pick coordinates on the map.",
+        "data": {
+          "name": "Location name",
+          "zone_entity": "Zone (optional)",
+          "location": "Map coordinates",
+          "update_interval_minutes": "Weather update interval",
+          "warning_language": "Warning text language"
+        },
+        "data_description": {
+          "name": "Leave blank to use the selected zone name.",
+          "zone_entity": "If a zone is selected, its coordinates are used instead of the map picker.",
+          "warning_language": "Automatic uses your Home Assistant system language (Danish or English)."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure weather location",
+        "description": "Update the tracked entity, zone, or coordinates for this weather location without recreating its entities.",
+        "data": {
+          "tracked_entity": "Person or device tracker",
+          "name": "Display name",
+          "zone_entity": "Zone (optional)",
+          "location": "Map coordinates"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to Open-Meteo. Check network access and try again.",
+      "entity_not_found": "Selected entity was not found.",
+      "name_required": "Enter a location name or select a zone.",
+      "location_required": "Select a zone or pick coordinates on the map."
+    },
+    "abort": {
+      "already_configured": "This weather location is already configured.",
+      "reconfigure_successful": "Weather location reconfigured successfully."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dynamic Weather options",
+        "data": {
+          "distance_threshold_km": "Minimum movement before weather refresh",
+          "location": "Map coordinates",
+          "update_interval_minutes": "Weather update interval",
+          "warning_language": "Warning text language"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "open_meteo_connection_error": {
+      "message": "Failed to fetch weather data from Open-Meteo for {location}: {error}"
+    },
+    "meteoalarm_connection_error": {
+      "message": "Failed to fetch Danish weather warnings from MeteoAlarm: {error}"
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "dynamic": "Dynamic (follow person or device tracker)",
+        "static": "Static (fixed location or zone)"
+      }
+    },
+    "warning_language": {
+      "options": {
+        "auto": "Automatic (match Home Assistant language)",
+        "da": "Danish",
+        "en": "English"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "weather_warning": {
+        "name": "Weather warning"
+      }
+    },
+    "button": {
+      "refresh_weather": {
+        "name": "Refresh weather"
+      }
+    },
+    "sensor": {
+      "weather_warning_level": {
+        "name": "Weather warning level",
+        "state": {
+          "none": "None",
+          "yellow": "Yellow",
+          "orange": "Orange",
+          "red": "Red"
+        }
+      },
+      "weather_region": {
+        "name": "Weather region",
+        "state": {
+          "dk001": "Nordjylland",
+          "dk002": "Midt- og Vestjylland",
+          "dk003": "Bornholm",
+          "dk004": "Østjylland",
+          "dk005": "Syd- og Sønderjylland",
+          "dk006": "Fyn",
+          "dk007": "Vest- og Sydsjælland samt Lolland-Falster",
+          "dk008": "København og Nordsjælland",
+          "outside_denmark": "Outside Denmark"
+        }
+      },
+      "uv_index": {
+        "name": "UV index"
+      }
+    }
+  }
+}

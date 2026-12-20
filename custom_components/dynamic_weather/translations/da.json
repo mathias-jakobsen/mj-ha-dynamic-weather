@@ -1,0 +1,141 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tilføj vejrlokation",
+        "description": "Vælg om du vil følge en person eller enhed dynamisk, eller overvåge en fast lokation.",
+        "data": {
+          "mode": "Lokationstilstand"
+        }
+      },
+      "dynamic": {
+        "title": "Dynamisk vejrlokation",
+        "description": "Vejrudsigt og danske DMI/MeteoAlarm-varsler følger den valgte person eller enhed.",
+        "data": {
+          "tracked_entity": "Person eller enhed",
+          "name": "Visningsnavn (valgfrit)",
+          "distance_threshold_km": "Mindste bevægelse før vejropdatering",
+          "update_interval_minutes": "Opdateringsinterval for vejr",
+          "warning_language": "Sprog på varselstekster"
+        },
+        "data_description": {
+          "name": "Lad feltet stå tomt for at bruge entitetens eget navn.",
+          "distance_threshold_km": "Vejrudsigten opdateres automatisk, når entiteten flytter sig længere end denne afstand.",
+          "warning_language": "Automatisk følger dit sprog i Home Assistant (dansk eller engelsk)."
+        }
+      },
+      "static": {
+        "title": "Statisk vejrlokation",
+        "description": "Vælg en eksisterende zone eller markér koordinater på kortet.",
+        "data": {
+          "name": "Lokationsnavn",
+          "zone_entity": "Zone (valgfrit)",
+          "location": "Kortkoordinater",
+          "update_interval_minutes": "Opdateringsinterval for vejr",
+          "warning_language": "Sprog på varselstekster"
+        },
+        "data_description": {
+          "name": "Lad feltet stå tomt for at bruge zonens eget navn.",
+          "zone_entity": "Hvis en zone er valgt, bruges zonens koordinater i stedet for kortvælgeren.",
+          "warning_language": "Automatisk følger dit sprog i Home Assistant (dansk eller engelsk)."
+        }
+      },
+      "reconfigure": {
+        "title": "Genkonfigurér vejrlokation",
+        "description": "Opdatér sporet entitet, zone eller koordinater uden at genskabe entiteterne.",
+        "data": {
+          "tracked_entity": "Person eller enhed",
+          "name": "Visningsnavn",
+          "zone_entity": "Zone (valgfrit)",
+          "location": "Kortkoordinater"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke forbinde til Open-Meteo. Tjek netværksforbindelsen og prøv igen.",
+      "entity_not_found": "Den valgte entitet blev ikke fundet.",
+      "name_required": "Indtast et lokationsnavn eller vælg en zone.",
+      "location_required": "Vælg en zone eller markér koordinater på kortet."
+    },
+    "abort": {
+      "already_configured": "Denne vejrlokation er allerede oprettet.",
+      "reconfigure_successful": "Vejrlokationen blev genkonfigureret."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Indstillinger for Dynamic Weather",
+        "data": {
+          "distance_threshold_km": "Mindste bevægelse før vejropdatering",
+          "location": "Kortkoordinater",
+          "update_interval_minutes": "Opdateringsinterval for vejr",
+          "warning_language": "Sprog på varselstekster"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "open_meteo_connection_error": {
+      "message": "Kunne ikke hente vejrdata fra Open-Meteo for {location}: {error}"
+    },
+    "meteoalarm_connection_error": {
+      "message": "Kunne ikke hente danske vejrvarsler fra MeteoAlarm: {error}"
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "dynamic": "Dynamisk (følg person eller enhed)",
+        "static": "Statisk (fast lokation eller zone)"
+      }
+    },
+    "warning_language": {
+      "options": {
+        "auto": "Automatisk (følg Home Assistant-sprog)",
+        "da": "Dansk",
+        "en": "Engelsk"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "weather_warning": {
+        "name": "Vejrvarsel"
+      }
+    },
+    "button": {
+      "refresh_weather": {
+        "name": "Opdatér vejr"
+      }
+    },
+    "sensor": {
+      "weather_warning_level": {
+        "name": "Vejrvarselsniveau",
+        "state": {
+          "none": "Ingen",
+          "yellow": "Gul",
+          "orange": "Orange",
+          "red": "Rød"
+        }
+      },
+      "weather_region": {
+        "name": "Vejrregion",
+        "state": {
+          "dk001": "Nordjylland",
+          "dk002": "Midt- og Vestjylland",
+          "dk003": "Bornholm",
+          "dk004": "Østjylland",
+          "dk005": "Syd- og Sønderjylland",
+          "dk006": "Fyn",
+          "dk007": "Vest- og Sydsjælland samt Lolland-Falster",
+          "dk008": "København og Nordsjælland",
+          "outside_denmark": "Uden for Danmark"
+        }
+      },
+      "uv_index": {
+        "name": "UV-indeks"
+      }
+    }
+  }
+}

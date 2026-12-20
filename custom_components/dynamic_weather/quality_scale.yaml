@@ -1,0 +1,85 @@
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: Integration does not register custom service actions.
+  appropriate-polling: done
+  brands: done
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage:
+    status: todo
+    comment: Add pytest suite when running inside a Home Assistant test harness.
+  dependency-transparency:
+    status: exempt
+    comment: Zero third-party PyPI dependencies; uses Home Assistant built-in aiohttp and Python standard library.
+  docs-actions:
+    status: exempt
+    comment: Integration does not register custom service actions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: Integration does not register custom service actions.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: Open-Meteo and MeteoAlarm public feeds require no authentication.
+  test-coverage:
+    status: todo
+    comment: Add pytest suite when running inside a Home Assistant test harness.
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: Cloud weather service without local network discovery.
+  discovery-update-info:
+    status: exempt
+    comment: Cloud weather service without local network discovery.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: Service integration for Open-Meteo and MeteoAlarm feeds.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  dynamic-devices:
+    status: exempt
+    comment: One service device per config entry.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: exempt
+    comment: No repairable external state requiring user intervention.
+  stale-devices:
+    status: exempt
+    comment: One service device per config entry, removed automatically on entry deletion.
+
+  # Platinum
+  async-dependency: done
+  inject-websession: done
+  strict-typing: done
