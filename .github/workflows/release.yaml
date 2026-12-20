@@ -18,25 +18,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
       - name: Extract release notes from CHANGELOG.md
         env:
           TAG_NAME: ${{ github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          python3 - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-
-          tag = os.environ["TAG_NAME"]
-          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
-          pattern = re.compile(
-              rf"^## \[{re.escape(tag)}\][^\n]*\n(.*?)(?=^## \[|\Z)",
-              re.MULTILINE | re.DOTALL,
-          )
-          match = pattern.search(changelog)
-          notes = match.group(1).strip() if match else f"Release {tag}"
-          Path("release_notes.md").write_text(notes + "\n", encoding="utf-8")
-          PY
+          python3 scripts/extract_release_notes.py "$TAG_NAME"             --repo "$GITHUB_REPOSITORY"             --output release_notes.md
 
       - name: Publish GitHub release
         env:
@@ -47,7 +39,4 @@ jobs:
           if [[ "$TAG_NAME" == *-* ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
-          gh release create "$TAG_NAME" \
-            --title "$TAG_NAME" \
-            --notes-file release_notes.md \
-            $PRERELEASE_FLAG
+          gh release create "$TAG_NAME"             --title "$TAG_NAME"             --notes-file release_notes.md             $PRERELEASE_FLAG

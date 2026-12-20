@@ -50,13 +50,33 @@ This integration targets Home Assistant **Integration Quality Scale Platinum** (
 
 ## 4. Validation, SemVer & HACS release workflow
 
-- **Mandatory local checks before committing**:
-  - Compile all Python modules (`python3 -m py_compile custom_components/dynamic_weather/*.py`).
-  - Verify JSON validity and 100 % key parity across `strings.json`, `translations/en.json`, and `translations/da.json`.
-  - Confirm `manifest.json` `"version"` matches `CHANGELOG.md` and the upcoming GitHub release tag (`vX.Y.Z`).
-- **GitHub Actions**: `.github/workflows/validate.yaml` enforces `hassfest`, `hacs/action`, syntax checks, translation parity, and brand icon checks.
-- **Semantic versioning**:
-  - `PATCH` (`X.Y.Z`): Bug fixes, translation/copy polish, or internal reliability improvements.
-  - `MINOR` (`X.Y.0`): Backwards-compatible new sensors, options, or forecast attributes.
-  - `MAJOR` (`X.0.0`): Breaking entity ID or configuration changes (require explicit user approval).
+- **Mandatory local validation before every commit**:
+  ```bash
+  python3 scripts/validate.py
+  ```
+  This verifies Python syntax and `from __future__ import annotations`, `manifest.json` and `hacs.json` metadata, 100 % EN/DA translation parity (`strings.json`, `translations/en.json`, `translations/da.json`), local `brand/` PNG dimensions (`256x256` and `512x512` RGBA), and zero emojis across the repository.
+- **GitHub Actions**:
+  - `.github/workflows/validate.yaml` enforces `hassfest`, `hacs/action`, and `python3 scripts/validate.py` on pushes and pull requests.
+  - `.github/workflows/release.yaml` automatically extracts the matching version section from `CHANGELOG.md` via `scripts/extract_release_notes.py` (including a compare link to the previous tag) and publishes the GitHub / HACS release on every `v*` tag (marking `*-*` tags such as `-beta01` or `-rc01` as pre-releases).
+- **HACS-safe pre-release numbering**:
+  - Pre-releases use 2-digit alphanumeric suffixes (`-beta01`..`-beta99`) managed automatically by `scripts/release.py` so every pre-release sorts strictly newest in both SemVer (`AwesomeVersion`) and GitHub's REST `/releases` API. Use `-betaNN` as the default pre-release track (use `-rcNN` only when the user explicitly requests a release candidate).
+- **Semantic versioning policy (SemVer `MAJOR.MINOR.PATCH`)**:
+  - The agent MUST evaluate the scope of changes since the last stable release and select the appropriate SemVer bump automatically:
+    - **`PATCH` (`X.Y.Z`)**: Bug fixes, translation/copy polish, validation hardening, or internal reliability improvements with no new entities, options, or actions.
+    - **`MINOR` (`X.Y.0`)**: Backwards-compatible new entities, options, attributes, or service capabilities.
+    - **`MAJOR` (`X.0.0`)**: Breaking entity ID, service schema, or configuration changes. Always obtain explicit user approval before starting or tagging a `MAJOR` bump.
+- **Starting, escalating, and graduating beta cycles**:
+  - First beta after a stable release: `python3 scripts/release.py patch --beta`, `minor --beta`, or `major --beta` (use `--dry-run` first to preview).
+  - Subsequent betas in the same cycle: `python3 scripts/release.py beta` (`-beta02`, `-beta03`, ...).
+  - Escalating a `PATCH` beta to `MINOR` when a new feature is added: `python3 scripts/release.py minor --beta`.
+  - Graduating to stable (on explicit user request): review all accumulated changes since the last stable tag, write one cohesive stable entry in `CHANGELOG.md`, and run `python3 scripts/release.py stable`.
+- **Changelog & HACS release notes standard (mandatory for every beta & stable release)**:
+  - Maintain `CHANGELOG.md` in the repository root as the single source of truth. `scripts/release.py` enforces that `## [vX.Y.Z...] - YYYY-MM-DD` exists before bumping `manifest.json`, committing, tagging, or pushing.
+  - **Language & tone**: Always write `CHANGELOG.md` in clear, user-facing **English**, using **Sentence case** and **zero emojis**.
+  - **Section structure** (include only subsections that apply; never include empty headings):
+    - `### Added` — new entities, options, actions, or features
+    - `### Improved` — reliability, UX, diagnostics, or workflow improvements
+    - `### Fixed` — bug fixes
+    - `### Breaking changes` — only when manual user action is required
+  - **Bullet format**: Start every bullet with a bold feature or area prefix followed by what changed for the user (avoid internal variable names).
 - **Multi-root development**: When opened alongside `mj-ha-config` and `mj-ha-dashboard` in `mj-ha-ecosystem.code-workspace`, verify compatibility with weather cards and warning banners before changing warning attributes or enum states.
