@@ -2,6 +2,11 @@
 
 All notable changes to Dynamic Weather are documented in this file.
 
+## [v1.3.0-beta01] - 2026-12-21
+
+### Added
+- **Per-user multilingual warning attributes:** Included all available CAP language variants (`da`, `en`, etc.) in a `translations` dictionary on each entry of the `warnings` attribute on `binary_sensor.<name>_weather_warning`, allowing dashboards and multi-user Home Assistant households to display Danish and English warning texts per logged-in user while keeping top-level fields backwards-compatible with the configured `warning_language`.
+
 ## [v1.2.0] - 2026-12-20
 
 ### Added

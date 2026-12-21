@@ -113,13 +113,23 @@ class ParsedCapWarning:
     translations: dict[str, dict[str, str]] = field(default_factory=dict)
 
     def to_localized_dict(self, language_code: str) -> dict[str, Any]:
-        """Serialize this warning using the preferred language with fallback."""
+        """Serialize this warning using the preferred language plus all CAP translations."""
         localized = (
             self.translations.get(language_code)
             or self.translations.get(WARNING_LANGUAGE_EN)
             or self.translations.get(WARNING_LANGUAGE_DA)
             or {}
         )
+        serialized_translations: dict[str, dict[str, str]] = {
+            lang_code: {
+                "headline": fields.get("headline", ""),
+                "event": fields.get("event", ""),
+                "description": fields.get("description", ""),
+                "impacts": fields.get("impacts", ""),
+                "instruction": fields.get("instruction", ""),
+            }
+            for lang_code, fields in self.translations.items()
+        }
         return {
             "id": self.identifier,
             "headline": localized.get("headline", ""),
@@ -133,6 +143,7 @@ class ParsedCapWarning:
             "description": localized.get("description", ""),
             "impacts": localized.get("impacts", ""),
             "instruction": localized.get("instruction", ""),
+            "translations": serialized_translations,
         }
 
 
@@ -219,9 +230,12 @@ def _parse_cap_xml(xml_text: str) -> ParsedCapWarning | None:
 
     for info in info_elements:
         raw_language = (info.findtext(f"{CAP_NAMESPACE}language") or "en").strip().lower()
-        language_key = (
-            WARNING_LANGUAGE_DA if raw_language.startswith("da") else WARNING_LANGUAGE_EN
-        )
+        if raw_language.startswith("da"):
+            language_key = WARNING_LANGUAGE_DA
+        elif raw_language.startswith("en") or not raw_language:
+            language_key = WARNING_LANGUAGE_EN
+        else:
+            language_key = raw_language.split("-", 1)[0]
 
         parameters: dict[str, str] = {}
         for param in info.findall(f"{CAP_NAMESPACE}parameter"):
