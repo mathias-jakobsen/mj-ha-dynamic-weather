@@ -15,7 +15,7 @@ from homeassistant.const import (
     UnitOfSpeed,
     UnitOfTemperature,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DynamicWeatherConfigEntry
@@ -149,13 +149,15 @@ class DynamicWeatherEntity(SingleCoordinatorWeatherEntity[DynamicWeatherCoordina
             attributes["region_name"] = get_danish_region_name(data.region_code)
         return attributes
 
-    async def async_forecast_hourly(self) -> list[Forecast] | None:
+    @callback
+    def _async_forecast_hourly(self) -> list[Forecast] | None:
         """Return the hourly weather forecast."""
         if self.coordinator.data is None:
             return None
         return self.coordinator.data.hourly_forecast
 
-    async def async_forecast_daily(self) -> list[Forecast] | None:
+    @callback
+    def _async_forecast_daily(self) -> list[Forecast] | None:
         """Return the daily weather forecast."""
         if self.coordinator.data is None:
             return None

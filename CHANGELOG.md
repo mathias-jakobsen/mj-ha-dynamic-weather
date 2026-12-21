@@ -2,6 +2,12 @@
 
 All notable changes to Dynamic Weather are documented in this file.
 
+## [v1.3.0-beta02] - 2026-12-21
+
+### Fixed
+- **Immediate initial weather fetch on dynamic entities:** Skipped the 30-second movement debounce when a dynamic location receives its very first coordinates after Home Assistant startup so weather conditions and forecasts populate immediately (keeping the 30-second debounce for subsequent GPS movement).
+- **Native coordinator forecast subscriptions:** Implemented `@callback _async_forecast_hourly` and `@callback _async_forecast_daily` on `SingleCoordinatorWeatherEntity` so Home Assistant forecast subscribers receive live pushes automatically on every coordinator update.
+
 ## [v1.3.0-beta01] - 2026-12-21
 
 ### Added

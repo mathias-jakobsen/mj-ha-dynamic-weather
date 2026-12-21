@@ -633,10 +633,12 @@ class DynamicWeatherCoordinator(DataUpdateCoordinator[DynamicWeatherData]):
             if region_changed:
                 self.async_set_updated_data(self.data)
 
-        should_fetch_weather = (
+        is_initial_fetch = (
             self._last_fetched_latitude is None
             or self._last_fetched_longitude is None
-            or calculate_distance_km(
+        )
+        should_fetch_weather = is_initial_fetch or (
+            calculate_distance_km(
                 self._last_fetched_latitude,
                 self._last_fetched_longitude,
                 new_lat,
@@ -648,11 +650,15 @@ class DynamicWeatherCoordinator(DataUpdateCoordinator[DynamicWeatherData]):
         if should_fetch_weather:
             if self._unsub_debounce_timer is not None:
                 self._unsub_debounce_timer()
-            self._unsub_debounce_timer = async_call_later(
-                self.hass,
-                DEFAULT_MOVEMENT_DEBOUNCE_SECONDS,
-                self._async_debounced_refresh,
-            )
+                self._unsub_debounce_timer = None
+            if is_initial_fetch:
+                self.hass.async_create_task(self.async_request_refresh())
+            else:
+                self._unsub_debounce_timer = async_call_later(
+                    self.hass,
+                    DEFAULT_MOVEMENT_DEBOUNCE_SECONDS,
+                    self._async_debounced_refresh,
+                )
 
     @callback
     def _async_debounced_refresh(self, _now: datetime) -> None:
