@@ -118,6 +118,79 @@ def validate_documentation(domain_dir: pathlib.Path, manifest: dict[str, object]
             )
         last_idx = idx
 
+    validate_services_documentation(domain_dir, readme)
+
+
+def parse_services_yaml(services_path: pathlib.Path) -> dict[str, list[str]]:
+    """Extract service names and parameter field names from services.yaml without external deps."""
+    services: dict[str, list[str]] = {}
+    current_service: str | None = None
+    in_fields = False
+    for raw_line in services_path.read_text(encoding="utf-8").splitlines():
+        if not raw_line.strip() or raw_line.lstrip().startswith("#"):
+            continue
+        top_match = re.match(r"^([a-z0-9_]+):(?:\s*\{\})?\s*$", raw_line)
+        if top_match:
+            current_service = top_match.group(1)
+            services[current_service] = []
+            in_fields = False
+            continue
+        if current_service is None:
+            continue
+        if re.match(r"^  fields:\s*$", raw_line):
+            in_fields = True
+            continue
+        if re.match(r"^  [a-z0-9_]+:", raw_line):
+            in_fields = False
+            continue
+        if in_fields:
+            field_match = re.match(r"^    ([a-z0-9_]+):", raw_line)
+            if field_match:
+                services[current_service].append(field_match.group(1))
+    return services
+
+
+def validate_services_documentation(domain_dir: pathlib.Path, readme: str) -> None:
+    """Verify every action and parameter in services.yaml is documented with examples in README.md."""
+    services_path = domain_dir / "services.yaml"
+    if not services_path.is_file():
+        return
+    services = parse_services_yaml(services_path)
+    if not services:
+        return
+
+    section_match = re.search(
+        r"^## Actions and examples\s*$([\s\S]*?)(?=^## |\Z)",
+        readme,
+        flags=re.MULTILINE,
+    )
+    if not section_match:
+        raise SystemExit(
+            "ERROR: services.yaml defines actions, so README.md must include '## Actions and examples'."
+        )
+    section_body = section_match.group(1)
+    if "```yaml" not in section_body:
+        raise SystemExit(
+            "ERROR: '## Actions and examples' in README.md must include YAML syntax examples."
+        )
+
+    domain = domain_dir.name
+    for service_name, fields in services.items():
+        full_action = f"{domain}.{service_name}"
+        if full_action not in section_body:
+            raise SystemExit(
+                f"ERROR: Action '{full_action}' from services.yaml is not documented in README.md."
+            )
+        if f"action: {full_action}" not in section_body:
+            raise SystemExit(
+                f"ERROR: Action '{full_action}' is missing a YAML example ('action: {full_action}') in README.md."
+            )
+        for field_name in fields:
+            if f"`{field_name}`" not in section_body:
+                raise SystemExit(
+                    f"ERROR: Parameter '{field_name}' of action '{full_action}' is not documented in README.md."
+                )
+
 
 def collect_keys(obj: object, prefix: str = "") -> set[str]:
     """Recursively collect dotted dictionary keys."""
