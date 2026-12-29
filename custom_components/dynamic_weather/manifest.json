@@ -1,6 +1,10 @@
 {
   "domain": "dynamic_weather",
   "name": "Dynamic Weather",
+  "categories": [
+    "weather_alerts.forecasts",
+    "weather_alerts.public_warnings"
+  ],
   "codeowners": [
     "@mathias-jakobsen"
   ],
