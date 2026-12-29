@@ -2,6 +2,18 @@
 
 All notable changes to Dynamic Weather are documented in this file.
 
+## [v1.3.0] - 2026-12-29
+
+### Added
+- **Per-user multilingual weather warning attributes:** Included all available CAP language variants (`da`, `en`, etc.) in a `translations` dictionary on each entry of the `warnings` attribute on the weather warning binary sensor so dashboards and multi-user households can render warnings in each user's language while preserving full backwards compatibility.
+
+### Improved
+- **Home Assistant Platinum quality and categories:** Added offline unit test coverage completing Platinum `quality_scale.yaml` rules, added official Home Assistant integration categories (`weather_alerts.forecasts`, `weather_alerts.public_warnings`), and standardized GitHub documentation.
+
+### Fixed
+- **Immediate initial weather fetch on dynamic locations:** Skipped the 30-second movement debounce when a dynamic location receives its first coordinates after startup so conditions and forecasts populate right away.
+- **Native coordinator forecast subscriptions:** Implemented native hourly and daily forecast callbacks on the weather entity so forecast subscribers receive live pushes automatically on every coordinator update.
+
 ## [v1.3.0-beta02] - 2026-12-21
 
 ### Fixed
