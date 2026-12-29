@@ -7,9 +7,7 @@ rules:
   brands: done
   common-modules: done
   config-flow: done
-  config-flow-test-coverage:
-    status: todo
-    comment: Add pytest suite when running inside a Home Assistant test harness.
+  config-flow-test-coverage: done
   dependency-transparency:
     status: exempt
     comment: Zero third-party PyPI dependencies; uses Home Assistant built-in aiohttp and Python standard library.
@@ -41,9 +39,7 @@ rules:
   reauthentication-flow:
     status: exempt
     comment: Open-Meteo and MeteoAlarm public feeds require no authentication.
-  test-coverage:
-    status: todo
-    comment: Add pytest suite when running inside a Home Assistant test harness.
+  test-coverage: done
 
   # Gold
   devices: done

@@ -40,3 +40,5 @@ jobs:
           python-version: "3.13"
       - name: Run repository validation script
         run: python3 scripts/validate.py
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
